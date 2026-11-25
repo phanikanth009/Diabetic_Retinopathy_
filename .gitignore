@@ -1,0 +1,45 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+retina-env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Dataset files
+data/raw/
+data/processed/
+
+# Model checkpoints
+models/checkpoints/
+*.pth
+*.pt
+
+# Generated artifacts
+artifacts/
+
+# Pytest cache
+.pytest_cache/
