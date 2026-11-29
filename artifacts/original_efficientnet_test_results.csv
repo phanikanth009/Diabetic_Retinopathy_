@@ -1,0 +1,2 @@
+Model,Accuracy,Macro Precision,Macro Recall,Macro F1,Weighted F1,Balanced Accuracy,QWK
+Original EfficientNet-B0,0.725455,0.444683,0.409758,0.397517,0.672204,0.409758,0.708997

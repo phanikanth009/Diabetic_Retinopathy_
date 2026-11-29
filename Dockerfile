@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r docker-requirements.txt
 # Copy application code
 COPY api/ ./api/
 COPY app/ ./app/
+COPY src/ ./src/
 
 # Copy the trained model checkpoint
 COPY models/checkpoints/efficientnet_b0_class_weighted_best.pth ./models/checkpoints/efficientnet_b0_class_weighted_best.pth

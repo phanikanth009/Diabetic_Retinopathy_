@@ -1,4 +1,4 @@
-# Python cache
+﻿# Python
 __pycache__/
 *.py[cod]
 *.pyo
@@ -9,10 +9,8 @@ venv/
 env/
 retina-env/
 
-# Jupyter
+# Jupyter and IDE
 .ipynb_checkpoints/
-
-# IDE
 .vscode/
 .idea/
 
@@ -24,22 +22,29 @@ desktop.ini
 # Logs and temporary files
 *.log
 *.tmp
+gradcam_response.json
 
-# Environment variables and secrets
+# Secrets
 .env
 .env.*
 
-# Dataset files
-data/raw/
-data/processed/
+# Private datasets and databases
+data/
+database/
 
-# Model checkpoints
-models/checkpoints/
+# Model checkpoints: keep only the active application model
 *.pth
 *.pt
+!models/checkpoints/efficientnet_b0_class_weighted_best.pth
 
-# Generated artifacts
-artifacts/
+# Temporary backups
+backups/
 
-# Pytest cache
+# Generated test PDFs
+artifacts/*.pdf
+
+# Pytest
 .pytest_cache/
+
+# Retinal sample images - verify dataset redistribution rights first
+artifacts/graphs/retinal_samples.png

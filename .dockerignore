@@ -17,3 +17,4 @@ environments/
 *.tmp
 .env
 .venv/
+database/

@@ -1,49 +1,91 @@
-# RETINA AI
+# 🩺 RETINA AI
 
 ## Diabetic Retinopathy Detection & Five-Level Severity Classification Using Deep Learning
 
-**RETINA AI** is a deep learning-based project designed to classify retinal fundus images into five stages of diabetic retinopathy severity using convolutional neural networks (CNNs) and transfer learning.
+**RETINA AI** is a deep learning-based application that analyzes retinal fundus images and classifies diabetic retinopathy (DR) into five severity levels using Convolutional Neural Networks (CNNs) and transfer learning.
 
-The project explores multiple deep learning approaches, addresses class imbalance, and evaluates model performance using standard classification metrics.
+The project uses **EfficientNet-B0** as its application model and provides an interactive interface built with **Streamlit** and **FastAPI**. It also includes Grad-CAM visual explanations, user authentication, detection history, downloadable PDF reports, and Docker-based deployment.
 
-## 1. Project Objectives
+> ⚠️ **IMPORTANT MEDICAL DISCLAIMER**
+>
+> RETINA AI is an academic deep learning research prototype. It has not been clinically validated and is not intended for medical diagnosis, screening, treatment decisions, or clinical decision support. Its predictions are experimental model outputs and must not replace professional ophthalmological examination.
+
+---
+
+## 📌 1. Project Objectives
 
 - Develop a five-class diabetic retinopathy classification system.
 - Explore CNN architectures and transfer learning.
-- Address class imbalance using sampling and class-weighted loss.
-- Evaluate models using Accuracy, Precision, Recall, F1-score, Balanced Accuracy, and Quadratic Weighted Kappa.
-- Improve minority-class detection through model fine-tuning.
+- Address class imbalance using sampling strategies and class-weighted loss.
+- Evaluate models using multiple classification metrics.
+- Improve minority-class classification performance.
+- Integrate the trained model into a web application.
+- Provide visual explanations using Grad-CAM.
+- Generate downloadable PDF prediction reports.
+- Maintain user-specific detection history.
+- Implement a REST API using FastAPI.
+- Containerize the application using Docker.
 
-## 2. Dataset
+---
+
+## 📂 2. Dataset
 
 This project uses the **APTOS 2019 Blindness Detection** dataset.
 
 **Dataset source:** [APTOS 2019 Blindness Detection — Kaggle](https://www.kaggle.com/competitions/aptos2019-blindness-detection)
 
-The dataset contains 3,662 retinal fundus images classified into five diabetic retinopathy severity levels.
+The original dataset contains **3,662 retinal fundus image records** classified into five diabetic retinopathy severity levels.
 
 ### 2.1 Severity Classification
 
 | Label | Severity |
-|---|---|
+|:---:|---|
 | 0 | No DR |
 | 1 | Mild |
 | 2 | Moderate |
 | 3 | Severe |
 | 4 | Proliferative DR |
 
-### 2.2 Dataset Split
+### 2.2 Leakage-Aware Dataset Preparation
+
+An additional dataset preparation workflow was implemented to reduce exact-image duplication across training, validation, and testing.
+
+The workflow includes:
+
+- SHA-256 image hashing.
+- Exact duplicate image identification.
+- Grouping identical image contents.
+- Exclusion of conflicting-label duplicate groups.
+- Stratified group splitting.
+- Independent verification of split integrity.
+
+**Dataset preparation summary:**
+
+| Dataset Preparation | Records |
+|---|---:|
+| Original records | 3,662 |
+| Unique image contents | 3,534 |
+| Duplicate groups | 123 |
+| Conflicting-label groups | 30 |
+| Excluded records | 62 |
+| **Usable records** | **3,600** |
+
+### 2.3 Leakage-Aware Dataset Split
 
 | Dataset | Images | Percentage |
 |---|---:|---:|
-| Training | 2,563 | 70% |
-| Validation | 549 | 15% |
-| Testing | 550 | 15% |
-| **Total** | **3,662** | **100%** |
+| Training | 2,520 | 70% |
+| Validation | 540 | 15% |
+| Testing | 540 | 15% |
+| **Total** | **3,600** | **100%** |
 
-The dataset was divided using stratified sampling to preserve class distribution across the training, validation, and testing sets.
+The split was generated using stratified group splitting with seed `42`.
 
-## 3. Model Development Methodology
+**Note:** This process isolates exact duplicate image contents across splits. Patient-level independence cannot be guaranteed because patient identifiers were not available.
+
+---
+
+## 🧠 3. Model Development Methodology
 
 The project follows a structured deep learning workflow to develop, train, evaluate, and improve diabetic retinopathy classification models.
 
@@ -52,8 +94,8 @@ The project follows a structured deep learning workflow to develop, train, evalu
 The following preprocessing techniques were applied:
 
 - Image verification and dataset inspection.
-- Analysis of class distribution.
-- Resizing images to 224 × 224 pixels.
+- Class distribution analysis.
+- Image resizing to `224 × 224` pixels.
 - Image normalization using ImageNet statistics.
 - Data augmentation using horizontal flipping, rotation, and color jitter.
 
@@ -79,22 +121,26 @@ Transfer learning was used to leverage pretrained image features and improve cla
 
 ### 3.4 Model Improvement
 
-The selected model was further improved using:
+The selected application model uses:
 
+- EfficientNet-B0 pretrained on ImageNet.
 - Partial fine-tuning of pretrained layers.
-- Weighted random sampling.
 - Class-weighted Cross Entropy Loss.
 - Model selection based on validation Macro F1-score.
 
-EfficientNet-B0 was selected as the final model based on the validation experiments.
+**Application checkpoint:**
 
-## 4. Model Evaluation
+```text
+models/checkpoints/efficientnet_b0_class_weighted_best.pth
+```
 
-The final model was evaluated using the held-out test dataset to assess its classification performance across all five diabetic retinopathy severity levels.
+---
+
+## 📊 4. Model Evaluation
+
+The application model was evaluated using a held-out test dataset.
 
 ### 4.1 Evaluation Metrics
-
-The following metrics were used:
 
 - **Accuracy:** Overall percentage of correctly classified images.
 - **Macro Precision:** Average precision across all five classes.
@@ -104,37 +150,60 @@ The following metrics were used:
 - **Balanced Accuracy:** Average recall across all classes.
 - **Quadratic Weighted Kappa (QWK):** Measures agreement between actual and predicted severity levels while accounting for the ordinal nature of the classes.
 
-### 4.2 Model Performance Comparison
+### 4.2 Application Model — Final Test Results
 
-The original and improved models were compared using the following results:
+**Model:** Fine-tuned EfficientNet-B0 + Class-Weighted Loss
 
-| Metric | Original Model | Improved Model |
-|---|---:|---:|
-| Accuracy | 72.55% | 71.64% |
-| Macro Precision | 44.47% | 50.38% |
-| Macro Recall | 40.98% | 48.04% |
-| Macro F1-score | 39.75% | 48.79% |
-| Weighted F1-score | 67.22% | 70.18% |
-| Balanced Accuracy | 40.98% | 48.04% |
-| QWK | 0.7090 | 0.7360 |
+| Metric | Test Result |
+|---|---:|
+| Accuracy | **71.64%** |
+| Macro Precision | 50.38% |
+| Macro Recall | 48.04% |
+| Macro F1-score | 48.79% |
+| Weighted F1-score | 70.18% |
+| Balanced Accuracy | 48.04% |
+| Quadratic Weighted Kappa | **0.7360** |
 
-### 4.3 Key Improvements
+These are the recorded aggregate test results for the model used by the RETINA AI application.
 
-The improved model achieved:
+### 4.3 Separate Leakage-Aware Experiment
 
-- 9.04 percentage-point improvement in Macro F1-score.
-- 7.06 percentage-point improvement in Macro Recall.
-- 7.06 percentage-point improvement in Balanced Accuracy.
-- 2.96 percentage-point improvement in Weighted F1-score.
-- An increase in QWK from 0.7090 to 0.7360.
+A separate experiment was conducted using the leakage-aware dataset split and an EfficientNet-B0 model.
 
-Accuracy decreased slightly from 72.55% to 71.64%, demonstrating that improvements in minority-class performance do not necessarily increase overall accuracy.
+Its final test results were:
 
-## 5. Project Architecture
+| Metric | Result |
+|---|---:|
+| Accuracy | **72.22%** |
+| Macro Precision | 50.28% |
+| Macro Recall | 42.31% |
+| Macro F1-score | 41.70% |
+| Weighted F1-score | 67.73% |
+| Balanced Accuracy | 42.31% |
+| Quadratic Weighted Kappa | **0.6951** |
 
-RETINA AI is organized into separate modules for model development, inference, API services, user interface, testing, and experiment documentation.
+The leakage-aware experiment is documented separately and is not the checkpoint currently used by the application.
 
-### 5.1 Project Folder Structure
+**Important:** The application model and leakage-aware experiment use different evaluation splits and checkpoints. Their results should not be treated as a direct model comparison.
+
+---
+
+## 🏗️ 5. Project Architecture
+
+RETINA AI uses a modular architecture consisting of a Streamlit frontend, FastAPI backend, deep learning inference module, explainability module, reporting module, and authentication/database layer.
+
+### 5.1 System Workflow
+
+1. The user registers or logs into RETINA AI.
+2. The user uploads a retinal fundus image.
+3. The Streamlit frontend sends the image to the FastAPI backend.
+4. The backend preprocesses the image and runs EfficientNet-B0 inference.
+5. The application returns the predicted severity and class probabilities.
+6. The user can generate a Grad-CAM visual explanation.
+7. The user can download a PDF report.
+8. The prediction and associated report information are stored in user-specific detection history.
+
+### 5.2 Main Project Structure
 
 ```text
 Diabetic_Retinopathy_/
@@ -151,26 +220,22 @@ Diabetic_Retinopathy_/
 │   ├── final_improvement_comparison.csv
 │   ├── final_model_comparison.csv
 │   ├── final_test_results.csv
+│   ├── leakage_aware_final_test_classification_report.csv
+│   ├── leakage_aware_final_test_confusion_matrix.csv
+│   ├── leakage_aware_final_test_metrics.json
+│   ├── leakage_aware_training_history.csv
 │   ├── original_efficientnet_test_results.csv
-│   │
 │   └── graphs/
-│       ├── before_after_model_comparison.png
-│       ├── class_distribution.png
-│       ├── cnn_model_comparison.png
-│       ├── final_confusion_matrix.png
-│       ├── final_eight_model_comparison.png
-│       ├── final_improved_confusion_matrix.png
-│       ├── retinal_samples.png
-│       └── transfer_learning_comparison.png
+│
+├── backups/
+│
+├── database/
+│   └── retina_ai.db
 │
 ├── data/
 │   ├── raw/
-│   │   └── APTOS 2019 Dataset
-│   │
-│   └── processed/
-│       ├── train.csv
-│       ├── validation.csv
-│       └── test.csv
+│   ├── processed/
+│   └── processed_leakage_aware/
 │
 ├── docs/
 │
@@ -180,16 +245,7 @@ Diabetic_Retinopathy_/
 │
 ├── models/
 │   └── checkpoints/
-│       ├── custom_cnn_baseline.pth
-│       ├── custom_cnn_class_balanced.pth
-│       ├── custom_cnn_focal.pth
-│       ├── custom_cnn_sampler.pth
-│       ├── custom_cnn_weighted.pth
-│       ├── efficientnet_b0_best.pth
-│       ├── efficientnet_b0_class_weighted_best.pth
-│       ├── efficientnet_b0_finetuned_best.pth
-│       ├── mobilenet_v2_best.pth
-│       └── resnet18_best.pth
+│       └── efficientnet_b0_class_weighted_best.pth
 │
 ├── notebooks/
 │   ├── 01_problem_statement.ipynb
@@ -202,25 +258,26 @@ Diabetic_Retinopathy_/
 │   ├── 08_predictions.ipynb
 │   ├── 09_test_evaluation.ipynb
 │   ├── 10_efficientnet_finetuning.ipynb
-│   └── 11_final_improved_evaluation.ipynb
+│   ├── 11_final_improved_evaluation.ipynb
+│   ├── 12_leakage_aware_efficientnet_training.ipynb
+│   └── 13_leakage_aware_final_test_evaluation.ipynb
 │
 ├── src/
+│   ├── auth/
+│   │   └── database.py
+│   ├── explainability/
+│   │   └── gradcam.py
 │   ├── inference/
-│   │   ├── __init__.py
 │   │   └── predict.py
-│   │
 │   ├── models/
-│   │   ├── __init__.py
 │   │   └── efficientnet.py
-│   │
 │   ├── preprocessing/
-│   │   ├── __init__.py
+│   │   ├── create_leakage_aware_splits.py
 │   │   ├── eda.py
 │   │   ├── split_dataset.py
 │   │   └── visualize_samples.py
-│   │
-│   ├── __init__.py
-│   └── README.md
+│   └── reporting/
+│       └── pdf_report.py
 │
 ├── tests/
 │   ├── README.md
@@ -232,36 +289,133 @@ Diabetic_Retinopathy_/
 ├── docker-compose.yml
 ├── docker-requirements.txt
 ├── Dockerfile
-├── README.md
-└── requirements.txt
+├── requirements.txt
+└── README.md
+```
 
+*Note: Dataset files, model checkpoints, generated artifacts, and backup contents are not listed exhaustively.*
 
-**Note:** This is based on the folders and files we've verified so far. The notebook names and some nested files are still placeholders or previously documented paths, not yet individually verified.
-
-### 5.2 Main Components
+### 5.3 Main Components
 
 | Component | Responsibility |
 |---|---|
-| `api/` | FastAPI backend for image prediction |
-| `app/` | Streamlit user interface |
-| `artifacts/` | Evaluation outputs and generated graphs |
-| `data/` | Raw and processed dataset storage |
-| `docs/` | Project documentation |
-| `environments/` | Environment configuration |
+| `api/` | FastAPI backend and model prediction endpoints |
+| `app/` | Streamlit frontend |
+| `artifacts/` | Evaluation results and experiment outputs |
+| `backups/` | Previous application versions |
+| `database/` | Persistent SQLite database |
+| `data/` | Raw and processed datasets |
 | `models/` | Model checkpoint storage |
-| `notebooks/` | Experiments, training, and evaluation |
-| `src/` | Reusable model and inference code |
-| `tests/` | Automated model and inference tests |
+| `notebooks/` | Model experiments, training, and evaluation |
+| `src/auth/` | User authentication and database operations |
+| `src/explainability/` | Grad-CAM visual explanations |
+| `src/inference/` | Model inference functionality |
+| `src/models/` | Model architecture definitions |
+| `src/preprocessing/` | Dataset preprocessing and split generation |
+| `src/reporting/` | PDF report generation |
+| `tests/` | Automated test files |
 
-*Note: This is a documentation structure. Adjust filenames or folders if your actual project tree differs.*
+---
 
-## 6. Installation and Setup
+## ✨ 6. Application Features
 
-Follow these steps to configure and run RETINA AI locally.
+### 6.1 Five-Class DR Classification
 
-### 6.1 Prerequisites
+Classifies uploaded retinal fundus images into five severity categories:
 
-Make sure the following software is installed:
+- No DR
+- Mild
+- Moderate
+- Severe
+- Proliferative DR
+
+The application displays the predicted severity and model confidence.
+
+### 6.2 Five-Class Probability Distribution
+
+Displays the model's predicted probabilities across all five severity categories, providing additional information about its classification output.
+
+### 6.3 Grad-CAM Explainability
+
+RETINA AI integrates **Gradient-weighted Class Activation Mapping (Grad-CAM)** to visualize image regions associated with the model's prediction.
+
+The application provides:
+
+- Original retinal fundus image.
+- Grad-CAM heatmap.
+- Grad-CAM overlay.
+
+These visualizations illustrate model activation patterns. They do not establish the presence of lesions or prove clinical reasoning.
+
+### 6.4 User Authentication
+
+The application includes:
+
+- User registration.
+- User login and logout.
+- Password hashing using Argon2.
+- User-specific detection history.
+
+### 6.5 Detection History
+
+Previously analyzed images and their prediction results are stored in a persistent SQLite database.
+
+History records include:
+
+- Analysis timestamp.
+- Image filename.
+- Predicted severity.
+- Confidence score.
+- PDF Report ID, when generated.
+
+### 6.6 PDF Report Generation
+
+Users can download an individual PDF report for an image analysis.
+
+Reports include:
+
+- Unique Report ID.
+- Report generation timestamp.
+- Image filename.
+- Model architecture and checkpoint information.
+- Predicted severity and confidence.
+- Five-class probability distribution.
+- Uploaded retinal image.
+- Optional Grad-CAM heatmap and overlay.
+- Research and medical disclaimer.
+
+### 6.7 Light and Dark Themes
+
+The Streamlit interface supports light and dark themes for improved usability.
+
+---
+
+## 🔌 7. FastAPI Backend
+
+RETINA AI uses FastAPI to expose model inference and explainability functionality.
+
+### 7.1 API Endpoints
+
+| Method | Endpoint | Description |
+|:---:|---|---|
+| GET | `/` | API root |
+| GET | `/health` | API health check |
+| POST | `/predict` | Five-class DR prediction |
+| POST | `/explain` | Grad-CAM visual explanation |
+
+### 7.2 Interactive API Documentation
+
+After starting the backend, access the interactive Swagger documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+---
+
+## ⚙️ 8. Installation and Local Setup
+
+### 8.1 Prerequisites
 
 - Python 3.11
 - Anaconda or Miniconda
@@ -269,10 +423,10 @@ Make sure the following software is installed:
 - Git
 - Jupyter Notebook
 
-### 6.2 Clone the Repository
+### 8.2 Clone the Repository
 
 ```bash
-git clone https://github.com/phanikanth009/Diabetic_Retinopathy_.git
+git clone <YOUR_GITHUB_REPOSITORY_URL>
 ```
 
 Navigate to the project directory:
@@ -281,7 +435,9 @@ Navigate to the project directory:
 cd Diabetic_Retinopathy_
 ```
 
-### 6.3 Create the Conda Environment
+### 8.3 Create the Conda Environment
+
+The recommended setup uses the provided Conda environment configuration.
 
 ```bash
 conda env create -f environments/environment.yml
@@ -293,49 +449,61 @@ Activate the environment:
 conda activate diabetic-retinopathy
 ```
 
-### 6.4 Install Dependencies Using pip (Alternative)
+### 8.4 Install Dependencies Using pip (Alternative)
 
-If you are not creating the environment from the YAML file, install the dependencies using:
-
-```bash
-pip install -r requirements.txt
-```
-
-### 6.5 Launch Jupyter Notebook
+If you prefer a Python virtual environment instead of Conda:
 
 ```bash
-jupyter notebook
+python -m venv diabetic-retinopathy
 ```
 
-Open the notebooks directory to explore the experiments, training workflows, and evaluation results.
+Activate it on Windows PowerShell:
 
-### 6.6 Verify the Installation
+```powershell
+.\diabetic-retinopathy\Scripts\Activate.ps1
+```
 
-Check the Python version:
+Install the dependencies, including CPU-based PyTorch packages:
+
+```bash
+pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+```
+
+### 8.5 Verify Python and PyTorch
 
 ```bash
 python --version
 ```
 
-Check the PyTorch installation:
-
 ```bash
-python -c "import torch; print(torch.__version__)"
+python -c "import torch; print(torch.__version__); print(torch.cuda.is_available())"
 ```
 
-## 7. Running the Application
+The project is configured for CPU-based inference.
 
-RETINA AI uses FastAPI for backend image prediction and Streamlit for the interactive user interface.
+### 8.6 Launch Jupyter Notebook
 
-### 7.1 Start the FastAPI Backend
+```bash
+jupyter notebook
+```
 
-Open a terminal in the project root directory and activate the Conda environment:
+Open the `notebooks/` directory to explore the experiments, training workflows, and evaluation results.
+
+---
+
+## 🚀 9. Running the Application Locally
+
+RETINA AI uses FastAPI for backend image prediction and Streamlit for its interactive frontend.
+
+### 9.1 Start the FastAPI Backend
+
+From the project root, activate the environment:
 
 ```bash
 conda activate diabetic-retinopathy
 ```
 
-Start the FastAPI server:
+Start the backend:
 
 ```bash
 uvicorn api.main:app --reload
@@ -347,195 +515,154 @@ The API will be available at:
 http://127.0.0.1:8000
 ```
 
-Access the interactive API documentation at:
+### 9.2 Start the Streamlit Frontend
 
-```text
-http://127.0.0.1:8000/docs
-```
+Open a second terminal in the project root.
 
-### 7.2 Start the Streamlit Frontend
-
-Open a second terminal in the project root directory and activate the same environment:
+Activate the environment:
 
 ```bash
 conda activate diabetic-retinopathy
 ```
 
-Run the Streamlit application:
+For Windows PowerShell, set the project root on the Python path:
 
-```bash
-streamlit run app/streamlit_app.py
+```powershell
+$env:PYTHONPATH = (Get-Location).Path
 ```
 
-The application will normally open in your browser at:
+Start the application:
+
+```powershell
+python -m streamlit run .\app\streamlit_app.py
+```
+
+The application will normally be available at:
 
 ```text
 http://localhost:8501
 ```
 
-### 7.3 Prediction Workflow
+**Note:** Keep the FastAPI backend running while using the Streamlit frontend.
 
-1. Open the RETINA AI web application.
-2. Upload a retinal fundus image.
-3. Submit the image for prediction.
-4. The frontend sends the image to the FastAPI backend.
-5. The trained model processes the image.
-6. The application displays the predicted diabetic retinopathy severity class and confidence score.
+---
 
-**Note:** Keep the backend terminal running while using the Streamlit application.
+## 🐳 10. Docker Deployment
 
-## 8. Docker Deployment
+RETINA AI includes Docker configuration for containerized deployment.
 
-RETINA AI includes Docker configuration for containerized application deployment.
-
-### 8.1 Prerequisites
+### 10.1 Prerequisites
 
 - Docker Desktop
 - Docker Compose
 
-### 8.2 Build and Start Containers
+### 10.2 Build and Start Containers
 
-From the project root directory, run:
+From the project root:
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
-### 8.3 Stop Containers
+### 10.3 Verify Containers
 
-To stop the running containers:
+```bash
+docker compose ps
+```
+
+### 10.4 Access the Application
+
+| Service | URL |
+|---|---|
+| Streamlit application | http://localhost:8501 |
+| FastAPI backend | http://localhost:8000 |
+| API documentation | http://localhost:8000/docs |
+
+### 10.5 Stop Containers
 
 ```bash
 docker compose down
 ```
 
-### 8.4 Docker Configuration Files
+The application uses a persistent database volume so user records and detection history can remain available across container recreation.
+
+### 10.6 Docker Configuration Files
 
 | File | Purpose |
 |---|---|
-| `Dockerfile` | Defines the application container image. |
-| `docker-compose.yml` | Configures and manages application services. |
-| `.dockerignore` | Excludes unnecessary files from the Docker build context. |
-| `docker-requirements.txt` | Contains dependencies for the Docker environment. |
+| `Dockerfile` | Defines the application container image |
+| `docker-compose.yml` | Configures and manages application services |
+| `.dockerignore` | Excludes unnecessary files from the Docker build context |
+| `docker-requirements.txt` | Contains Docker environment dependencies |
 
-## 9. Technology Stack
+---
 
-RETINA AI uses the following technologies and frameworks.
+## 🧪 11. Automated Testing
 
-### 9.1 Programming Language
+The project includes a `tests/` directory for automated model and inference tests.
 
-- Python 3.11
-
-### 9.2 Deep Learning
-
-- PyTorch
-- Torchvision
-- Convolutional Neural Networks (CNNs)
-- Transfer Learning
-- MobileNetV2
-- ResNet18
-- EfficientNet-B0
-
-### 9.3 Data Processing and Image Handling
-
-- NumPy
-- Pandas
-- OpenCV
-- Pillow
-
-### 9.4 Model Evaluation and Visualization
-
-- Scikit-learn
-- Matplotlib
-- Seaborn
-
-### 9.5 Backend and Frontend
-
-- FastAPI — REST API development.
-- Uvicorn — ASGI server.
-- Streamlit — Interactive web interface.
-
-### 9.6 Development and Testing
-
-- Anaconda / Miniconda
-- Jupyter Notebook
-- Visual Studio Code
-- Git and GitHub
-- Pytest — Automated testing
-- Docker — Containerization
-
-## 10. Automated Testing
-
-RETINA AI includes automated tests using the Pytest framework to verify the model architecture and image prediction functionality.
-
-### 10.1 Test Coverage
-
-The project includes the following tests:
-
-| Test File | Test Description |
-|---|---|
-| `test_model.py` | Verifies the EfficientNet model architecture, five-class output layer, forward pass, and parameter count. |
-| `test_inference.py` | Checks prediction output format, predicted class, confidence score, and class probabilities. |
-
-### 10.2 Running the Tests
-
-Activate the Conda environment:
-
-```bash
-conda activate diabetic-retinopathy
-```
-
-Run all automated tests:
+Run the available tests using:
 
 ```bash
 python -m pytest tests -v
 ```
 
-### 10.3 Test Results
+Automated tests verify software behavior and do not establish clinical accuracy, diagnostic reliability, or medical safety.
 
-The latest recorded test execution produced:
+---
 
-| Test File | Tests Passed |
-|---|---:|
-| `test_model.py` | 2 |
-| `test_inference.py` | 1 |
-| **Total** | **3** |
+## 🛠️ 12. Technology Stack
 
-**Result:** 3 tests passed successfully.
+| Category | Technologies |
+|---|---|
+| Programming Language | Python 3.11 |
+| Deep Learning | PyTorch, Torchvision |
+| Architectures | CNN, MobileNetV2, ResNet18, EfficientNet-B0 |
+| Image Processing | OpenCV, Pillow |
+| Data Processing | NumPy, Pandas |
+| Model Evaluation | Scikit-learn |
+| Visualization | Matplotlib, Seaborn |
+| Backend | FastAPI, Uvicorn |
+| Frontend | Streamlit |
+| Database | SQLite |
+| Password Security | Argon2 |
+| Explainable AI | Grad-CAM |
+| PDF Reporting | ReportLab |
+| Development | Jupyter Notebook, VS Code |
+| Environment Management | Anaconda / Miniconda |
+| Version Control | Git, GitHub |
+| Containerization | Docker, Docker Compose |
 
-These tests verify basic software functionality. They do not establish clinical accuracy, diagnostic reliability, or medical safety.
+---
 
-## 11. Limitations
+## ⚠️ 13. Limitations
 
 Although RETINA AI demonstrates the application of deep learning to diabetic retinopathy classification, it has several limitations:
 
 - **Class Imbalance:** Uneven distribution of severity classes can affect minority-class predictions.
-- **Classification Challenges:** Severe and proliferative diabetic retinopathy cases can be difficult to distinguish.
+- **Classification Challenges:** Severe and proliferative diabetic retinopathy cases remain difficult to classify reliably.
 - **Dataset Limitations:** Model performance depends on the quality, diversity, and size of the training dataset.
 - **Generalization:** Performance on images from different cameras, hospitals, or patient populations may vary.
+- **Explainability Limitations:** Grad-CAM visualizations show model activation patterns and do not prove lesion localization or clinical reasoning.
 - **No Clinical Validation:** The system has not been clinically validated and is not approved for medical diagnosis.
 
-## 12. Future Enhancements
+---
+
+## 🔮 14. Future Enhancements
 
 Potential improvements include:
 
 - Training with larger and more diverse retinal fundus datasets.
 - Improving minority-class classification performance.
 - Exploring Vision Transformers and advanced deep learning architectures.
-- Adding explainable AI techniques such as Grad-CAM.
-- Improving the user interface and prediction visualization.
+- External validation using independent datasets.
+- Improving prediction visualization and user experience.
+- Adding additional patient-independent evaluation.
 - Deploying the application using cloud infrastructure.
-- Conducting external validation using independent datasets.
 
-## 13. Disclaimer
+---
 
-RETINA AI is an academic deep learning project developed for educational and research purposes.
-
-It is not a medical device and must not be used as a substitute for professional eye examinations, clinical diagnosis, or medical advice.
-
-All predictions should be interpreted as experimental model outputs rather than confirmed medical diagnoses.
-
-## 14. Acknowledgements
+## 🙏 15. Acknowledgements
 
 This project was developed as part of an academic capstone project focused on applying deep learning techniques to medical image classification.
 
@@ -545,31 +672,26 @@ Special thanks to:
 - The PyTorch and Torchvision communities for deep learning tools and pretrained architectures.
 - The open-source Python community for the libraries and frameworks used in this project.
 
-## 15. References
+---
 
-1. **APTOS 2019 Blindness Detection Dataset:**  
-   https://www.kaggle.com/competitions/aptos2019-blindness-detection
+## 📚 16. References
 
-2. **PyTorch Documentation:**  
-   https://pytorch.org/docs/stable/index.html
-
-3. **Torchvision Documentation:**  
-   https://pytorch.org/vision/stable/index.html
-
-4. **FastAPI Documentation:**  
-   https://fastapi.tiangolo.com/
-
-5. **Streamlit Documentation:**  
-   https://docs.streamlit.io/
-
-6. **Scikit-learn Documentation:**  
-   https://scikit-learn.org/stable/
-
-7. **EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks:**  
-   https://arxiv.org/abs/1905.11946
+1. [APTOS 2019 Blindness Detection Dataset](https://www.kaggle.com/competitions/aptos2019-blindness-detection)
+2. [PyTorch Documentation](https://pytorch.org/docs/stable/index.html)
+3. [Torchvision Documentation](https://pytorch.org/vision/stable/index.html)
+4. [FastAPI Documentation](https://fastapi.tiangolo.com/)
+5. [Streamlit Documentation](https://docs.streamlit.io/)
+6. [Scikit-learn Documentation](https://scikit-learn.org/stable/)
+7. [EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks](https://arxiv.org/abs/1905.11946)
 
 ---
 
 **Project:** RETINA AI  
 **Domain:** Healthcare AI / Deep Learning / Medical Image Classification  
-**Classification:** Five-Level Diabetic Retinopathy Severity Detection
+**Classification:** Five-Level Diabetic Retinopathy Severity Detection  
+**Application Model:** Fine-tuned EfficientNet-B0 + Class-Weighted Loss  
+**Backend:** FastAPI  
+**Frontend:** Streamlit  
+**Deployment:** Docker + Docker Compose
+
+**Developed as an academic deep learning capstone project.**

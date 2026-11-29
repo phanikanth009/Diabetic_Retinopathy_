@@ -1,0 +1,4 @@
+Model,Accuracy,Macro Precision,Macro Recall,Macro F1,Weighted F1,Balanced Accuracy,QWK
+Original EfficientNet-B0,0.7213,0.6916,0.4369,0.4514,0.6794,0.4369,0.7222
+Fine-tuned + Weighted Sampler,0.7013,0.566,0.5197,0.5327,0.6856,0.5197,0.678
+Fine-tuned + Class-Weighted Loss,0.7177,0.5745,0.5168,0.5348,0.706,0.5168,0.701

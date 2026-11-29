@@ -1,0 +1,26 @@
+{
+  "experiment": "leakage_aware_efficientnet_b0",
+  "architecture": "EfficientNet-B0",
+  "initialization": "ImageNet pretrained torchvision default weights",
+  "weights_url": "https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth",
+  "num_classes": 5,
+  "class_names": [
+    "No DR",
+    "Mild",
+    "Moderate",
+    "Severe",
+    "Proliferative DR"
+  ],
+  "input_size": 224,
+  "batch_size": 4,
+  "epochs_configured": 5,
+  "epochs_completed": 5,
+  "best_epoch": 4,
+  "best_validation_macro_f1": 0.4341815059507441,
+  "learning_rate": 1e-05,
+  "seed": 42,
+  "training_csv": "d:\\Phanikanth_Capstone-2\\Diabetic_Retinopathy_\\data\\processed_leakage_aware\\train.csv",
+  "validation_csv": "d:\\Phanikanth_Capstone-2\\Diabetic_Retinopathy_\\data\\processed_leakage_aware\\validation.csv",
+  "test_data_used_during_training": false,
+  "split_limitation": "Exact-image duplicate separation; patient-level independence not established."
+}
